@@ -1,0 +1,33 @@
+[1.0.0]
+
+- Initial 1.0.0 Cloudron package release.
+
+[0.1.14]
+
+- Update S3 Offload to 0.6.5 with shared permanent restores and file details.
+
+[0.1.13]
+
+- Update S3 Offload to 0.6.3 with improved resource actions and downloads.
+
+[0.1.12]
+
+- Store S3 Offload retrievals in persistent private app storage.
+
+[0.1.11]
+
+- Update S3 Offload to 0.6.2 and migrate its schema before maintenance runs.
+
+[0.1.10]
+
+- Bundle the checksum-verified S3 Offload 0.6.1 release archive.
+
+[0.1.9]
+
+- Bundle the S3 Offload plugin, disabled until configured by an administrator.
+- Run its archive and restore worker through ResourceSpace scheduled maintenance.
+
+[0.1.8]
+
+- Add Cloudron LDAP authentication for new installations.
+- Preserve local administrator access and assign new directory users to a restricted group.

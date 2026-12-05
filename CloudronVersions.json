@@ -1,0 +1,287 @@
+{
+    "stable": true,
+    "versions": {
+        "0.1.10": {
+            "manifest": {
+                "id": "io.saiber.resourcespace",
+                "title": "Digital Asset Manager",
+                "author": "ResourceSpace",
+                "description": "# Digital Asset Manager\n\nPowered by ResourceSpace. This is an independent community package.\n\nResourceSpace is a digital asset management application for organizing,\nsearching, and sharing images, video, documents, and other files.\n\nThis community package stores files and configuration in Cloudron-managed\nstorage and uses Cloudron's MySQL and mail services. On installations with\nCloudron user management, users can sign in with their Cloudron username and\npassword. A local administrator account is also available for recovery.\n\nNew Cloudron users start in a restricted ResourceSpace group; an administrator\ncan grant additional permissions in ResourceSpace.\n\nThe optional S3 Offload plugin is included. Administrators can enable and\nconfigure it to archive selected originals to their own S3 buckets.\n",
+                "tagline": "Digital asset management",
+                "version": "0.1.10",
+                "upstreamVersion": "11.0-r30253",
+                "healthCheckPath": "/",
+                "httpPort": 8000,
+                "memoryLimit": 2147483648,
+                "addons": {
+                    "localstorage": {},
+                    "mysql": {},
+                    "ldap": {},
+                    "sendmail": {},
+                    "scheduler": {
+                        "resourcespace-maintenance": {
+                            "schedule": "*/15 * * * *",
+                            "command": "cd /app/code/pages/tools && gosu www-data:www-data php cron_copy_hitcount.php"
+                        }
+                    }
+                },
+                "manifestVersion": 2,
+                "website": "https://www.resourcespace.com/",
+                "packageUrl": "https://github.com/saikarthikp9/resourcespace-cloudron",
+                "packagerName": "saikarthikp9",
+                "packagerUrl": "https://github.com/saikarthikp9",
+                "iconUrl": "https://www.resourcespace.com/img/favicon.png",
+                "tags": [
+                    "digital asset management",
+                    "media",
+                    "collaboration"
+                ],
+                "mediaLinks": [
+                    "https://www.resourcespace.com/news_content/_36_69_168_374Screenshot_from_2026_02_27_14_49_51.png"
+                ],
+                "minBoxVersion": "10.0.0",
+                "changelog": "- Bundle the checksum-verified S3 Offload 0.6.1 release archive.\n",
+                "postInstallMessage": "# Getting started\n\nSign in with your Cloudron username and password. New directory users are\ninitially assigned to a restricted ResourceSpace group; a ResourceSpace\nadministrator can change their permissions.\n\nThe package also creates a local `admin` account for recovery. In the Cloudron\napp terminal, read `/app/data/initial-admin-password`, sign in as `admin`,\nchange its password in ResourceSpace, then remove the password file.\n\nResourceSpace and Cloudron manage permissions separately. Review the\nResourceSpace group assigned to each user before granting access to assets.\n\nThe bundled S3 Offload plugin is optional. Activate it under Admin → System →\nPlugins and configure your own S3 bucket before use. Maintain independent\nbackups of archived originals.\n",
+                "dockerImage": "ghcr.io/saikarthikp9/resourcespace-cloudron:build-47258918056-1"
+            },
+            "creationDate": "Fri, 04 Dec 2026 03:29:13 GMT",
+            "ts": "Fri, 04 Dec 2026 05:24:42 GMT",
+            "publishState": "testing"
+        },
+        "0.1.11": {
+            "manifest": {
+                "id": "io.saiber.resourcespace",
+                "title": "Digital Asset Manager",
+                "author": "ResourceSpace",
+                "description": "# Digital Asset Manager\n\nPowered by ResourceSpace. This is an independent community package.\n\nResourceSpace is a digital asset management application for organizing,\nsearching, and sharing images, video, documents, and other files.\n\nThis community package stores files and configuration in Cloudron-managed\nstorage and uses Cloudron's MySQL and mail services. On installations with\nCloudron user management, users can sign in with their Cloudron username and\npassword. A local administrator account is also available for recovery.\n\nNew Cloudron users start in a restricted ResourceSpace group; an administrator\ncan grant additional permissions in ResourceSpace.\n\nThe optional S3 Offload plugin is included. Administrators can enable and\nconfigure it to archive selected originals to their own S3 buckets.\n",
+                "tagline": "Digital asset management",
+                "version": "0.1.11",
+                "upstreamVersion": "11.0-r30253",
+                "healthCheckPath": "/",
+                "httpPort": 8000,
+                "memoryLimit": 2147483648,
+                "addons": {
+                    "localstorage": {},
+                    "mysql": {},
+                    "ldap": {},
+                    "sendmail": {},
+                    "scheduler": {
+                        "resourcespace-maintenance": {
+                            "schedule": "*/15 * * * *",
+                            "command": "flock /app/data/.s3-offload-schema.lock gosu www-data:www-data php /app/pkg/ensure-s3-schema.php && cd /app/code/pages/tools && gosu www-data:www-data php cron_copy_hitcount.php"
+                        }
+                    }
+                },
+                "manifestVersion": 2,
+                "website": "https://www.resourcespace.com/",
+                "packageUrl": "https://github.com/saikarthikp9/resourcespace-cloudron",
+                "packagerName": "saikarthikp9",
+                "packagerUrl": "https://github.com/saikarthikp9",
+                "iconUrl": "https://www.resourcespace.com/img/favicon.png",
+                "tags": [
+                    "digital asset management",
+                    "media",
+                    "collaboration"
+                ],
+                "mediaLinks": [
+                    "https://www.resourcespace.com/news_content/_36_69_168_374Screenshot_from_2026_02_27_14_49_51.png"
+                ],
+                "minBoxVersion": "10.0.0",
+                "changelog": "- Update S3 Offload to 0.6.2 and migrate its schema before maintenance runs.\n",
+                "postInstallMessage": "# Getting started\n\nSign in with your Cloudron username and password. New directory users are\ninitially assigned to a restricted ResourceSpace group; a ResourceSpace\nadministrator can change their permissions.\n\nThe package also creates a local `admin` account for recovery. In the Cloudron\napp terminal, read `/app/data/initial-admin-password`, sign in as `admin`,\nchange its password in ResourceSpace, then remove the password file.\n\nResourceSpace and Cloudron manage permissions separately. Review the\nResourceSpace group assigned to each user before granting access to assets.\n\nThe bundled S3 Offload plugin is optional. Activate it under Admin → System →\nPlugins and configure your own S3 bucket before use. Maintain independent\nbackups of archived originals.\n",
+                "dockerImage": "ghcr.io/saikarthikp9/resourcespace-cloudron:build-47287609574-1"
+            },
+            "creationDate": "Fri, 04 Dec 2026 07:18:29 GMT",
+            "ts": "Fri, 04 Dec 2026 07:18:29 GMT",
+            "publishState": "testing"
+        },
+        "0.1.12": {
+            "manifest": {
+                "id": "io.saiber.resourcespace",
+                "title": "Digital Asset Manager",
+                "author": "ResourceSpace",
+                "description": "# Digital Asset Manager\n\nPowered by ResourceSpace. This is an independent community package.\n\nResourceSpace is a digital asset management application for organizing,\nsearching, and sharing images, video, documents, and other files.\n\nThis community package stores files and configuration in Cloudron-managed\nstorage and uses Cloudron's MySQL and mail services. On installations with\nCloudron user management, users can sign in with their Cloudron username and\npassword. A local administrator account is also available for recovery.\n\nNew Cloudron users start in a restricted ResourceSpace group; an administrator\ncan grant additional permissions in ResourceSpace.\n\nThe optional S3 Offload plugin is included. Administrators can enable and\nconfigure it to archive selected originals to their own S3 buckets.\n",
+                "tagline": "Digital asset management",
+                "version": "0.1.12",
+                "upstreamVersion": "11.0-r30253",
+                "healthCheckPath": "/",
+                "httpPort": 8000,
+                "memoryLimit": 2147483648,
+                "addons": {
+                    "localstorage": {},
+                    "mysql": {},
+                    "ldap": {},
+                    "sendmail": {},
+                    "scheduler": {
+                        "resourcespace-maintenance": {
+                            "schedule": "*/15 * * * *",
+                            "command": "flock /app/data/.s3-offload-schema.lock /app/pkg/prepare-s3-offload.sh && cd /app/code/pages/tools && gosu www-data:www-data php cron_copy_hitcount.php"
+                        }
+                    }
+                },
+                "manifestVersion": 2,
+                "website": "https://www.resourcespace.com/",
+                "packageUrl": "https://github.com/saikarthikp9/resourcespace-cloudron",
+                "packagerName": "saikarthikp9",
+                "packagerUrl": "https://github.com/saikarthikp9",
+                "iconUrl": "https://www.resourcespace.com/img/favicon.png",
+                "tags": [
+                    "digital asset management",
+                    "media",
+                    "collaboration"
+                ],
+                "mediaLinks": [
+                    "https://www.resourcespace.com/news_content/_36_69_168_374Screenshot_from_2026_02_27_14_49_51.png"
+                ],
+                "minBoxVersion": "10.0.0",
+                "changelog": "- Store S3 Offload retrievals in persistent private app storage.\n",
+                "postInstallMessage": "# Getting started\n\nSign in with your Cloudron username and password. New directory users are\ninitially assigned to a restricted ResourceSpace group; a ResourceSpace\nadministrator can change their permissions.\n\nThe package also creates a local `admin` account for recovery. In the Cloudron\napp terminal, read `/app/data/initial-admin-password`, sign in as `admin`,\nchange its password in ResourceSpace, then remove the password file.\n\nResourceSpace and Cloudron manage permissions separately. Review the\nResourceSpace group assigned to each user before granting access to assets.\n\nThe bundled S3 Offload plugin is optional. Activate it under Admin → System →\nPlugins and configure your own S3 bucket before use. Maintain independent\nbackups of archived originals.\n",
+                "dockerImage": "ghcr.io/saikarthikp9/resourcespace-cloudron:build-47288746279-1"
+            },
+            "creationDate": "Fri, 04 Dec 2026 07:26:57 GMT",
+            "ts": "Fri, 04 Dec 2026 07:26:57 GMT",
+            "publishState": "testing"
+        },
+        "0.1.13": {
+            "manifest": {
+                "id": "io.saiber.resourcespace",
+                "title": "Digital Asset Manager",
+                "author": "ResourceSpace",
+                "description": "# Digital Asset Manager\n\nPowered by ResourceSpace. This is an independent community package.\n\nResourceSpace is a digital asset management application for organizing,\nsearching, and sharing images, video, documents, and other files.\n\nThis community package stores files and configuration in Cloudron-managed\nstorage and uses Cloudron's MySQL and mail services. On installations with\nCloudron user management, users can sign in with their Cloudron username and\npassword. A local administrator account is also available for recovery.\n\nNew Cloudron users start in a restricted ResourceSpace group; an administrator\ncan grant additional permissions in ResourceSpace.\n\nThe optional S3 Offload plugin is included. Administrators can enable and\nconfigure it to archive selected originals to their own S3 buckets.\n",
+                "tagline": "Digital asset management",
+                "version": "0.1.13",
+                "upstreamVersion": "11.0-r30253",
+                "healthCheckPath": "/",
+                "httpPort": 8000,
+                "memoryLimit": 2147483648,
+                "addons": {
+                    "localstorage": {},
+                    "mysql": {},
+                    "ldap": {},
+                    "sendmail": {},
+                    "scheduler": {
+                        "resourcespace-maintenance": {
+                            "schedule": "*/15 * * * *",
+                            "command": "flock /app/data/.s3-offload-schema.lock /app/pkg/prepare-s3-offload.sh && cd /app/code/pages/tools && gosu www-data:www-data php cron_copy_hitcount.php"
+                        }
+                    }
+                },
+                "manifestVersion": 2,
+                "website": "https://www.resourcespace.com/",
+                "packageUrl": "https://github.com/saikarthikp9/resourcespace-cloudron",
+                "packagerName": "saikarthikp9",
+                "packagerUrl": "https://github.com/saikarthikp9",
+                "iconUrl": "https://www.resourcespace.com/img/favicon.png",
+                "tags": [
+                    "digital asset management",
+                    "media",
+                    "collaboration"
+                ],
+                "mediaLinks": [
+                    "https://www.resourcespace.com/news_content/_36_69_168_374Screenshot_from_2026_02_27_14_49_51.png"
+                ],
+                "minBoxVersion": "10.0.0",
+                "changelog": "- Update S3 Offload to 0.6.3 with improved resource actions and downloads.\n",
+                "postInstallMessage": "# Getting started\n\nSign in with your Cloudron username and password. New directory users are\ninitially assigned to a restricted ResourceSpace group; a ResourceSpace\nadministrator can change their permissions.\n\nThe package also creates a local `admin` account for recovery. In the Cloudron\napp terminal, read `/app/data/initial-admin-password`, sign in as `admin`,\nchange its password in ResourceSpace, then remove the password file.\n\nResourceSpace and Cloudron manage permissions separately. Review the\nResourceSpace group assigned to each user before granting access to assets.\n\nThe bundled S3 Offload plugin is optional. Activate it under Admin → System →\nPlugins and configure your own S3 bucket before use. Maintain independent\nbackups of archived originals.\n",
+                "dockerImage": "ghcr.io/saikarthikp9/resourcespace-cloudron:build-47293175520-1"
+            },
+            "creationDate": "Fri, 04 Dec 2026 08:00:15 GMT",
+            "ts": "Fri, 04 Dec 2026 08:00:15 GMT",
+            "publishState": "testing"
+        },
+        "0.1.14": {
+            "manifest": {
+                "id": "io.saiber.resourcespace",
+                "title": "Digital Asset Manager",
+                "author": "ResourceSpace",
+                "description": "# Digital Asset Manager\n\nPowered by ResourceSpace. This is an independent community package.\n\nResourceSpace is a digital asset management application for organizing,\nsearching, and sharing images, video, documents, and other files.\n\nThis community package stores files and configuration in Cloudron-managed\nstorage and uses Cloudron's MySQL and mail services. On installations with\nCloudron user management, users can sign in with their Cloudron username and\npassword. A local administrator account is also available for recovery.\n\nNew Cloudron users start in a restricted ResourceSpace group; an administrator\ncan grant additional permissions in ResourceSpace.\n\nThe optional S3 Offload plugin is included. Administrators can enable and\nconfigure it to archive selected originals to their own S3 buckets.\n",
+                "tagline": "Digital asset management",
+                "version": "0.1.14",
+                "upstreamVersion": "11.0-r30253",
+                "healthCheckPath": "/",
+                "httpPort": 8000,
+                "memoryLimit": 2147483648,
+                "addons": {
+                    "localstorage": {},
+                    "mysql": {},
+                    "ldap": {},
+                    "sendmail": {},
+                    "scheduler": {
+                        "resourcespace-maintenance": {
+                            "schedule": "*/15 * * * *",
+                            "command": "flock /app/data/.s3-offload-schema.lock /app/pkg/prepare-s3-offload.sh && cd /app/code/pages/tools && gosu www-data:www-data php cron_copy_hitcount.php"
+                        }
+                    }
+                },
+                "manifestVersion": 2,
+                "website": "https://www.resourcespace.com/",
+                "packageUrl": "https://github.com/saikarthikp9/resourcespace-cloudron",
+                "packagerName": "saikarthikp9",
+                "packagerUrl": "https://github.com/saikarthikp9",
+                "iconUrl": "https://www.resourcespace.com/img/favicon.png",
+                "tags": [
+                    "digital asset management",
+                    "media",
+                    "collaboration"
+                ],
+                "mediaLinks": [
+                    "https://www.resourcespace.com/news_content/_36_69_168_374Screenshot_from_2026_02_27_14_49_51.png"
+                ],
+                "minBoxVersion": "10.0.0",
+                "changelog": "- Update S3 Offload to 0.6.5 with shared permanent restores and file details.\n",
+                "postInstallMessage": "# Getting started\n\nSign in with your Cloudron username and password. New directory users are\ninitially assigned to a restricted ResourceSpace group; a ResourceSpace\nadministrator can change their permissions.\n\nThe package also creates a local `admin` account for recovery. In the Cloudron\napp terminal, read `/app/data/initial-admin-password`, sign in as `admin`,\nchange its password in ResourceSpace, then remove the password file.\n\nResourceSpace and Cloudron manage permissions separately. Review the\nResourceSpace group assigned to each user before granting access to assets.\n\nThe bundled S3 Offload plugin is optional. Activate it under Admin → System →\nPlugins and configure your own S3 bucket before use. Maintain independent\nbackups of archived originals.\n",
+                "dockerImage": "ghcr.io/saikarthikp9/resourcespace-cloudron:build-47301461018-1"
+            },
+            "creationDate": "Fri, 04 Dec 2026 08:56:36 GMT",
+            "ts": "Fri, 04 Dec 2026 08:56:36 GMT",
+            "publishState": "testing"
+        },
+        "1.0.0": {
+            "manifest": {
+                "id": "io.saiber.resourcespace",
+                "title": "Digital Asset Manager",
+                "author": "ResourceSpace",
+                "description": "# Digital Asset Manager\n\nPowered by ResourceSpace. This is an independent community package.\n\nResourceSpace is a digital asset management application for organizing,\nsearching, and sharing images, video, documents, and other files.\n\nThis community package stores files and configuration in Cloudron-managed\nstorage and uses Cloudron's MySQL and mail services. On installations with\nCloudron user management, users can sign in with their Cloudron username and\npassword. A local administrator account is also available for recovery.\n\nNew Cloudron users start in a restricted ResourceSpace group; an administrator\ncan grant additional permissions in ResourceSpace.\n\nThe optional S3 Offload plugin is included. Administrators can enable and\nconfigure it to archive selected originals to their own S3 buckets.\n",
+                "tagline": "Digital asset management",
+                "version": "1.0.0",
+                "upstreamVersion": "11.0-r30253",
+                "healthCheckPath": "/",
+                "httpPort": 8000,
+                "memoryLimit": 2147483648,
+                "addons": {
+                    "localstorage": {},
+                    "mysql": {},
+                    "ldap": {},
+                    "sendmail": {},
+                    "scheduler": {
+                        "resourcespace-maintenance": {
+                            "schedule": "*/15 * * * *",
+                            "command": "flock /app/data/.s3-offload-schema.lock /app/pkg/prepare-s3-offload.sh && cd /app/code/pages/tools && gosu www-data:www-data php cron_copy_hitcount.php"
+                        }
+                    }
+                },
+                "manifestVersion": 2,
+                "website": "https://www.resourcespace.com/",
+                "packageUrl": "https://github.com/saikarthikp9/resourcespace-cloudron",
+                "packagerName": "saikarthikp9",
+                "packagerUrl": "https://github.com/saikarthikp9",
+                "iconUrl": "https://www.resourcespace.com/img/favicon.png",
+                "tags": [
+                    "digital asset management",
+                    "media",
+                    "collaboration"
+                ],
+                "mediaLinks": [
+                    "https://www.resourcespace.com/news_content/_36_69_168_374Screenshot_from_2026_02_27_14_49_51.png"
+                ],
+                "minBoxVersion": "10.0.0",
+                "changelog": "- Initial 1.0.0 Cloudron package release.\n",
+                "postInstallMessage": "# Getting started\n\nSign in with your Cloudron username and password. New directory users are\ninitially assigned to a restricted ResourceSpace group; a ResourceSpace\nadministrator can change their permissions.\n\nThe package also creates a local `admin` account for recovery. In the Cloudron\napp terminal, read `/app/data/initial-admin-password`, sign in as `admin`,\nchange its password in ResourceSpace, then remove the password file.\n\nResourceSpace and Cloudron manage permissions separately. Review the\nResourceSpace group assigned to each user before granting access to assets.\n\nThe bundled S3 Offload plugin is optional. Activate it under Admin → System →\nPlugins and configure your own S3 bucket before use. Maintain independent\nbackups of archived originals.\n",
+                "dockerImage": "ghcr.io/saikarthikp9/resourcespace-cloudron:1.0.0"
+            },
+            "creationDate": "Sat, 05 Dec 2026 06:23:36 GMT",
+            "ts": "Sat, 05 Dec 2026 06:52:45 GMT",
+            "publishState": "published"
+        }
+    }
+}
