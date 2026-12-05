@@ -1,0 +1,155 @@
+--- a/plugins/simpleldap/include/simpleldap_functions.php
++++ b/plugins/simpleldap/include/simpleldap_functions.php
+@@ -9,6 +9,19 @@
+  * @return array | bool     Array of user data or false if failed to authenticate
+  * 
+  */
++function cloudron_ldap_attempt(callable $operation)
++{
++    $previous = $GLOBALS['use_error_exception'] ?? false;
++    $GLOBALS['use_error_exception'] = true;
++    try {
++        return $operation();
++    } catch (Throwable $e) {
++        return false;
++    } finally {
++        $GLOBALS['use_error_exception'] = $previous;
++    }
++}
++
+ function simpleldap_authenticate(string $username,string $password)
+ {
+     if (!function_exists('ldap_connect')) {
+@@ -32,7 +45,7 @@
+         putenv('LDAPTLS_REQCERT=never');
+     }
+     // ldap escape username
+-    $ldap_username = (function_exists('ldap_escape')) ? ldap_escape($username, '', LDAP_ESCAPE_DN) : $username;
++    $ldap_username = $username;
+ 
+     // Set LDAP options for all connections
+     ldap_set_option(null, LDAP_OPT_NETWORK_TIMEOUT, 2);
+@@ -57,47 +70,27 @@
+         return false;
+     }
+ 
+-    // Bind to server
+-    // Set up array of different username formats to try and bind with
+-    $binddomains = explode(";",$simpleldap['basedn']);
+-    $binduserstrings[] = $ldap_username;
+-    if (
+-        (!isset($simpleldap['ldaptype']) || $simpleldap['ldaptype'] == 1)
+-        && strpos($ldap_username, "@" .  $userdomain) === false
+-        ) {
+-        // Ad and not in username@domain format, add that as well as cn
+-        $binduserstrings[] = $ldap_username . "@" . ldap_escape($userdomain, '', LDAP_ESCAPE_DN);
+-        foreach ($binddomains as $binddomain) {
+-            $binduserstrings[] = $loginfield . "=" . $ldap_username . "," . $binddomain;
+-            $binduserstrings[] = "cn=" . $ldap_username . "," . $binddomain;
+-        }
+-    } else {
+-        foreach ($binddomains as $binddomain) {
+-            $binduserstrings[] = $loginfield . "=" . str_replace("@" .  $userdomain,"",$ldap_username) . "," . $binddomain;
+-            $binduserstrings[] = "cn=" . str_replace("@" .  $userdomain,"",$ldap_username) . "," . $binddomain;
+-        }
+-    }
+-    // Try binding with each
+-    $login = false;
+-    foreach (array_unique($binduserstrings) as $binduserstring) {
+-        debug("LDAP - Attempting to bind to LDAP server as : " . $binduserstring);
+-        $GLOBALS["use_error_exception"] = true;
+-        try {
+-            $login = ldap_bind($ds, $binduserstring, $password);
+-            debug("LDAP bind success");
+-            break;
+-        } catch (Exception $e) {
+-            $message = $e->getMessage();
+-            debug("LDAP ERROR: LDAP bind failed " . $message);
+-            if (strpos($message, "Can't contact") !== false) {
+-                // Server is not accesssible, no point in trying different bind formats
+-                return false;
+-            }
+-        }
+-        unset($GLOBALS["use_error_exception"]);
+-    }
+-    if (!$login) {
+-        debug("LDAP - failed to bind to LDAP server");
++    // Cloudron identifies users by an opaque DN, so resolve the login first.
++    $bind_dn = getenv('CLOUDRON_LDAP_BIND_DN');
++    $bind_password = getenv('CLOUDRON_LDAP_BIND_PASSWORD');
++    if (!$bind_dn || !$bind_password || !cloudron_ldap_attempt(fn() => ldap_bind($ds, $bind_dn, $bind_password))) {
++        return false;
++    }
++    $filter = '(&(objectClass=user)(username=' . ldap_escape($username, '', LDAP_ESCAPE_FILTER) . '))';
++    $result = cloudron_ldap_attempt(fn() => ldap_search($ds, $simpleldap['basedn'], $filter, ['dn']));
++    if (!$result || ldap_count_entries($ds, $result) !== 1) {
++        return false;
++    }
++    $entry = ldap_first_entry($ds, $result);
++    $binduserstring = ldap_get_dn($ds, $entry);
++    if (!$binduserstring) {
++        return false;
++    }
++    $authenticated = cloudron_ldap_attempt(fn() => ldap_bind($ds, $binduserstring, $password));
++    if (!$authenticated) {
++        return false;
++    }
++    if (!cloudron_ldap_attempt(fn() => ldap_bind($ds, $bind_dn, $bind_password))) {
+         return false;
+     }
+ 
+@@ -117,7 +110,7 @@
+     foreach ($searchdns as $searchdn)
+         {
+         debug("LDAP - preparing search DN: " . $searchdn);
+-        $ldapresult = ldap_search($ds, $searchdn, $filter, $attributes);
++        $ldapresult = cloudron_ldap_attempt(fn() => ldap_search($ds, $searchdn, $filter, $attributes));
+         if ($ldapresult) {
+             $resultcount = ldap_count_entries($ds,$ldapresult);
+             debug("LDAP - found " . $resultcount . " entries");
+--- a/plugins/simpleldap/hooks/all.php
++++ b/plugins/simpleldap/hooks/all.php
+@@ -8,6 +8,22 @@
+         return false;
+         }
+     global $lang, $simpleldap, $username, $password_hash, $email_attribute, $phone_attribute;
++    // Do not attempt directory authentication when this installation has no LDAP addon.
++    if (!getenv('CLOUDRON_LDAP_URL') || !getenv('CLOUDRON_LDAP_USERS_BASE_DN')) {
++        return false;
++    }
++    // Keep Cloudron connection details in the environment, never plugin settings.
++    $simpleldap = array_merge($simpleldap, [
++        'ldapserver' => getenv('CLOUDRON_LDAP_URL'),
++        'basedn' => getenv('CLOUDRON_LDAP_USERS_BASE_DN'),
++        'loginfield' => 'username', 'domain' => 'cloudron.invalid',
++        'email_attribute' => 'mail', 'phone_attribute' => 'telephoneNumber',
++        'ldapgroupfield' => 'memberof', 'fallbackusergroup' => 6,
++        'createusers' => true, 'create_new_match_email' => false,
++        'allow_duplicate_email' => false, 'update_group' => false,
++        'usersuffix' => 'cloudron', 'emailsuffix' => 'cloudron.invalid',
++    ]);
++
+     
+     // oops - the password is getting escaped earlier in the process, and we don't want that 
+     // when it goes to the ldap server. So remove the slashes for this purpose.
+@@ -32,7 +48,7 @@
+         $addsuffix     = ($usersuffix=="") ? "" : (substr($usersuffix,0,1)=="." ? "" : ".") . $usersuffix;
+         $username      = $uname . $addsuffix;
+         $password_hash = rs_password_hash("RSLDAP" . $uname . $addsuffix . $pword);
+-        $user          = ps_query("SELECT ref, approved, account_expires FROM user WHERE username = ?", ['s', $username]);
++        $user          = ps_query("SELECT ref, approved, account_expires, origin FROM user WHERE username = ?", ['s', $username]);
+         
+         $email         = $userinfo["email"];
+         $phone         = $userinfo["phone"];
+@@ -59,6 +75,11 @@
+ 
+         if (count($user) > 0)
+             {
++            // Never take over a local account that happens to have the same suffix.
++            if ($user[0]["origin"] !== 'simpleldap')
++                {
++                return false;
++                }
+             $userid = $user[0]["ref"];
+             $expires = $user[0]["account_expires"];
+             if ($expires != "" && $expires != "0000-00-00 00:00:00" && strtotime($expires)<=time())
