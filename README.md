@@ -38,9 +38,16 @@ Use Cloudron backups to protect the app database and `/app/data`, and test resto
 
 The Dockerfile pins the ResourceSpace revision. Custom plugins and their dependencies are installed separately by administrators.
 
-The manual GitHub Actions workflow builds an AMD64 image, runs LDAP checks, and pushes an image tagged with the app version to GitHub Container Registry. A community release requires a publicly pullable image and a publicly hosted catalog.
+To release, first commit the changes and release notes under `[Unreleased]` on the default branch. In GitHub, open **Actions → Release Cloudron package → Run workflow**, select the default branch, and choose:
 
-To run the same LDAP checks locally, build the image and run the tests inside it. The tests use stub LDAP functions and need the patched ResourceSpace files in the image; running them with the host's PHP can conflict with its LDAP extension.
+- **Version increment:** `patch` (default), `minor`, or `major`. The workflow increments the highest version in `CloudronVersions.json`, including testing and revoked versions.
+- **Cloudron catalog release state:** `published` (default) makes the release available to Cloudron; `testing` keeps it in the catalog for testing without offering it as a published update.
+
+The workflow builds an AMD64 image, runs plugin assembly and LDAP checks, pushes the tested image to GitHub Container Registry, and commits the manifest, changelog, and verified catalog to the default branch. The workflow summary records the version, immutable image digest, and selected state. It stops if the branch changes during the run; an image pushed before a later failure remains in GHCR. Retry from the current default branch after resolving the failure. A release does not directly update a Cloudron installation.
+
+GitHub Actions needs repository contents and package write access, and branch protection must permit the Actions token to push the release commit. The GHCR package and the hosted catalog must be publicly readable for community installations. Cloudron checks the configured catalog URL for published updates; installation update settings control when an available update is applied. The workflow leaves the catalog's existing `stable` setting unchanged. Test a fresh installation and upgrade, including login, permissions, uploads, downloads, email, scheduled maintenance, and backup and restore. See [Cloudron publishing](https://docs.cloudron.io/packaging/publishing/) and [ResourceSpace scheduled tasks](https://www.resourcespace.com/knowledge-base/systemadmin/cron).
+
+To run the checks locally:
 
 ```sh
 docker build --platform linux/amd64 -t resourcespace-cloudron:test .
@@ -48,14 +55,7 @@ bash tests/plugins.sh
 bash tests/run-ldap.sh resourcespace-cloudron:test
 ```
 
-Create and verify a testing entry with the Cloudron CLI:
-
-```sh
-cloudron versions add --image <public-image-reference> --state testing
-cloudron versions verify
-```
-
-Test a fresh installation and upgrade from the catalog, including login, permissions, uploads, downloads, email, scheduled maintenance, backup and restore. Promote a validated version to published and set the catalog's `stable` flag when ready. See [Cloudron publishing](https://docs.cloudron.io/packaging/publishing/) and [ResourceSpace scheduled tasks](https://www.resourcespace.com/knowledge-base/systemadmin/cron).
+The LDAP tests use stub functions and the patched ResourceSpace files in the image; running them with the host's PHP can conflict with its LDAP extension.
 
 ## License
 
