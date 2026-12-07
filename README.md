@@ -41,9 +41,11 @@ The Dockerfile pins the ResourceSpace revision. Custom plugins and their depende
 To release, first commit the changes and release notes under `[Unreleased]` on the default branch. In GitHub, open **Actions → Release Cloudron package → Run workflow**, select the default branch, and choose:
 
 - **Version increment:** `patch` (default), `minor`, or `major`. The workflow increments the highest version in `CloudronVersions.json`, including testing and revoked versions.
-- **Cloudron catalog release state:** `published` (default) makes the release available to Cloudron; `testing` keeps it in the catalog for testing without offering it as a published update.
+- **Cloudron catalog release state:** `published` (default) makes the release available to Cloudron; `testing` marks it unstable in the dashboard. Testing releases are installable and are not private.
 
 The workflow builds an AMD64 image, runs plugin assembly and LDAP checks, pushes the tested image to GitHub Container Registry, and commits the manifest, changelog, and verified catalog to the default branch. The workflow summary records the version, immutable image digest, and selected state. It stops if the branch changes during the run; an image pushed before a later failure remains in GHCR. Retry from the current default branch after resolving the failure. A release does not directly update a Cloudron installation.
+
+Once a testing release is validated, open **Actions → Promote Cloudron release → Run workflow** on the default branch and enter its exact version. This changes that catalog entry to `published` without rebuilding the image or changing its manifest. The workflow verifies the catalog and commits the change.
 
 GitHub Actions needs repository contents and package write access, and branch protection must permit the Actions token to push the release commit. The GHCR package and the hosted catalog must be publicly readable for community installations. Cloudron checks the configured catalog URL for published updates; installation update settings control when an available update is applied. The workflow leaves the catalog's existing `stable` setting unchanged. Test a fresh installation and upgrade, including login, permissions, uploads, downloads, email, scheduled maintenance, and backup and restore. See [Cloudron publishing](https://docs.cloudron.io/packaging/publishing/) and [ResourceSpace scheduled tasks](https://www.resourcespace.com/knowledge-base/systemadmin/cron).
 
