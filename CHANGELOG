@@ -1,5 +1,7 @@
 [Unreleased]
 
+[2.0.0]
+
 - Rename the listing to ResourceSpace and add persistent custom-plugin support.
 - Remove bundled S3 Offload while retaining ResourceSpace scheduled maintenance.
 
