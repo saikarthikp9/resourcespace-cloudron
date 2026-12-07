@@ -7,19 +7,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     imagemagick libimage-exiftool-perl ffmpeg ghostscript poppler-utils \
     subversion git ca-certificates curl && rm -rf /var/lib/apt/lists/*
 
-ARG S3_OFFLOAD_VERSION=1.0.0
-ARG S3_OFFLOAD_SHA256=2c44fbcd9f99d88b7fa04e008b1a337ca50093e086d8f6383c5f8ceca953f82e
-RUN curl -fsSL "https://github.com/saikarthikp9/resourcespace-s3-offload/releases/download/v${S3_OFFLOAD_VERSION}/s3-offload-${S3_OFFLOAD_VERSION}.tar.gz" -o /tmp/s3-offload.tar.gz && \
-    echo "${S3_OFFLOAD_SHA256}  /tmp/s3-offload.tar.gz" | sha256sum -c - && \
-    mkdir /tmp/s3-offload && \
-    tar -xzf /tmp/s3-offload.tar.gz -C /tmp/s3-offload && \
-    test -f /tmp/s3-offload/s3_offload/s3_offload.yaml && \
-    test -f /tmp/s3-offload/s3_offload_runtime/vendor/autoload.php && \
-    mkdir -p /app/code/plugins /app/pkg/s3-offload && \
-    mv /tmp/s3-offload/s3_offload_runtime/vendor /app/pkg/s3-offload/vendor && \
-    mv /tmp/s3-offload/s3_offload /app/code/plugins/s3_offload && \
-    rm -rf /tmp/s3-offload /tmp/s3-offload.tar.gz
-
 ARG RS_REVISION=30253
 RUN mkdir -p /app/code /app/pkg && \
     svn export --force --non-interactive -q -r "${RS_REVISION}" https://svn.resourcespace.com/svn/rs/releases/11.0 /app/code && \
@@ -32,8 +19,10 @@ RUN mkdir -p /app/code /app/pkg && \
 RUN sed -i 's|^ErrorLog .*|ErrorLog /dev/stderr|' /etc/apache2/apache2.conf
 COPY cloudron-ldap.patch /app/pkg/cloudron-ldap.patch
 RUN cd /app/code && patch -p1 --batch --forward < /app/pkg/cloudron-ldap.patch
+RUN mv /app/code/plugins /app/pkg/builtin-plugins && \
+    ln -s /run/resourcespace/plugins /app/code/plugins
 COPY apache.conf /etc/apache2/sites-enabled/resourcespace.conf
-COPY start.sh /app/pkg/start.sh
-COPY runtime-config.php verify-setup.php verify-empty-db.php enable-cloudron-ldap.php ensure-s3-schema.php configure-s3-stage.php prepare-s3-offload.sh /app/pkg/
-RUN chmod 755 /app/pkg/start.sh /app/pkg/prepare-s3-offload.sh
+COPY start.sh prepare-plugins.sh /app/pkg/
+COPY runtime-config.php verify-setup.php verify-empty-db.php enable-cloudron-ldap.php /app/pkg/
+RUN chmod 755 /app/pkg/start.sh /app/pkg/prepare-plugins.sh
 CMD ["/app/pkg/start.sh"]

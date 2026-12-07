@@ -1,4 +1,4 @@
-# Digital Asset Manager for Cloudron
+# ResourceSpace for Cloudron
 
 Powered by ResourceSpace. This is an independent community package.
 
@@ -22,19 +22,21 @@ The package also creates a local `admin` account for recovery. Retrieve its init
 
 If setup is interrupted, the package retries only when the configuration is empty and the database has no tables. Check the logs and `/run/resourcespace/setup-response.html` before attempting recovery.
 
-## Optional S3 Offload plugin
+## Install a custom plugin
 
-The package includes the [S3 Offload plugin](https://github.com/saikarthikp9/resourcespace-s3-offload), disabled by default. An administrator can activate it under **Admin → System → Plugins**, configure a private versioned S3 bucket, and enable offloading. ResourceSpace's scheduled maintenance runs every 15 minutes and invokes the plugin worker when enabled. Retrieved files are staged in `/app/data/s3-offload-stage` by default so they survive app restarts. An existing custom `$s3_offload_stage_dir` setting takes precedence.
+1. Download a trusted plugin release compatible with this ResourceSpace version. In the Cloudron dashboard, open the app's **File Manager**, navigate to `/app/data/plugins`, upload the release archive, and extract it there.
+2. Check that the extracted plugin is directly under `/app/data/plugins`: for example, `/app/data/plugins/example/example.yaml`. The folder and YAML file must have the same name. Move the folder if the archive contains an extra wrapper directory. Built-in plugin names are reserved and cannot be replaced by custom plugins.
+3. Restart the app from the Cloudron dashboard. Sign in as a ResourceSpace administrator, open **Admin → System → Plugins**, activate the plugin, and configure its options as directed by its author.
 
-S3 Offload removes a local original only after verifying the configured S3 copies. With one bucket, only one offloaded copy remains. Keep independent backups. Its connection test checks reachability, not versioning, write permissions, or Object Lock. See the [plugin documentation](https://github.com/saikarthikp9/resourcespace-s3-offload) for setup, IAM permissions, migration, and recovery.
+Repeat the restart after adding or removing a plugin directory. Custom plugins persist in Cloudron's app data and backups. Plugin releases may contain separate runtime dependencies or need additional configuration; install those according to the plugin's own instructions. ResourceSpace maintenance runs every 15 minutes and invokes enabled plugin cron hooks.
 
 ## Backup and updates
 
-Use Cloudron backups to protect the app database and `/app/data`, and test restoring them. Back up offloaded S3 objects independently and retain the database receipts and S3 manifests needed for recovery. Before an upgrade, verify a backup and test the upgrade on a restored copy. Follow the [ResourceSpace upgrade guide](https://www.resourcespace.com/knowledge-base/systemadmin/upgrading) for upstream changes.
+Use Cloudron backups to protect the app database and `/app/data`, and test restoring them. Back up any external storage used by plugins separately. Before an upgrade, verify a backup and test the upgrade on a restored copy. Follow the [ResourceSpace upgrade guide](https://www.resourcespace.com/knowledge-base/systemadmin/upgrading) for upstream changes.
 
 ## Build and release
 
-The Dockerfile pins ResourceSpace and a versioned S3 Offload release archive, including a SHA-256 checksum. To update the plugin, update `S3_OFFLOAD_VERSION` and `S3_OFFLOAD_SHA256` together after testing the new release.
+The Dockerfile pins the ResourceSpace revision. Custom plugins and their dependencies are installed separately by administrators.
 
 The manual GitHub Actions workflow builds an AMD64 image, runs LDAP checks, and pushes an image tagged with the app version to GitHub Container Registry. A community release requires a publicly pullable image and a publicly hosted catalog.
 
@@ -42,6 +44,7 @@ To run the same LDAP checks locally, build the image and run the tests inside it
 
 ```sh
 docker build --platform linux/amd64 -t resourcespace-cloudron:test .
+bash tests/plugins.sh
 bash tests/run-ldap.sh resourcespace-cloudron:test
 ```
 
@@ -56,4 +59,4 @@ Test a fresh installation and upgrade from the catalog, including login, permiss
 
 ## License
 
-Original packaging code is available under the [MIT License](LICENSE). ResourceSpace and excerpts in the LDAP patch are subject to the [ResourceSpace license](licenses/RESOURCESPACE.txt), including its trademark conditions. The S3 Offload plugin and other bundled components have their own licenses.
+Original packaging code is available under the [MIT License](LICENSE). ResourceSpace and excerpts in the LDAP patch are subject to the [ResourceSpace license](licenses/RESOURCESPACE.txt), including its trademark conditions. Other bundled components have their own licenses.

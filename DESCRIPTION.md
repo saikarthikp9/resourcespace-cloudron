@@ -1,4 +1,4 @@
-# Digital Asset Manager
+# ResourceSpace
 
 Powered by ResourceSpace. This is an independent community package.
 
@@ -13,5 +13,5 @@ password. A local administrator account is also available for recovery.
 New Cloudron users start in a restricted ResourceSpace group; an administrator
 can grant additional permissions in ResourceSpace.
 
-The optional S3 Offload plugin is included. Administrators can enable and
-configure it to archive selected originals to their own S3 buckets.
+Administrators can install custom plugins in persistent Cloudron storage and
+activate them alongside the plugins included with ResourceSpace.

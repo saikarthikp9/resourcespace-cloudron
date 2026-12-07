@@ -1,6 +1,6 @@
 {
   "id": "io.saiber.resourcespace",
-  "title": "Digital Asset Manager",
+  "title": "ResourceSpace",
   "author": "ResourceSpace",
   "description": "file://DESCRIPTION.md",
   "tagline": "Digital asset management",
@@ -17,7 +17,7 @@
     "scheduler": {
       "resourcespace-maintenance": {
         "schedule": "*/15 * * * *",
-        "command": "flock /app/data/.s3-offload-schema.lock /app/pkg/prepare-s3-offload.sh && cd /app/code/pages/tools && gosu www-data:www-data php cron_copy_hitcount.php"
+        "command": "cd /app/code/pages/tools && gosu www-data:www-data php cron_copy_hitcount.php"
       }
     }
   },

@@ -1,8 +1,9 @@
 #!/bin/bash
 set -eu -o pipefail
 
-mkdir -p /app/data/filestore /run/resourcespace/sessions /run/apache2 /run/lock/apache2
-chown -R www-data:www-data /app/data/filestore /run/resourcespace
+mkdir -p /app/data/filestore /app/data/plugins /run/resourcespace/sessions /run/apache2 /run/lock/apache2
+/app/pkg/prepare-plugins.sh
+chown -R www-data:www-data /app/data/filestore /run/resourcespace/sessions
 
 APACHE_CONFDIR="" source /etc/apache2/envvars
 
@@ -75,5 +76,4 @@ fi
 if [[ -n "${CLOUDRON_LDAP_URL:-}" ]]; then
     php /app/pkg/enable-cloudron-ldap.php
 fi
-flock /app/data/.s3-offload-schema.lock /app/pkg/prepare-s3-offload.sh
 exec /usr/sbin/apache2 -DFOREGROUND

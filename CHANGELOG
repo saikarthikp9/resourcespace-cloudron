@@ -1,3 +1,8 @@
+[Unreleased]
+
+- Rename the listing to ResourceSpace and add persistent custom-plugin support.
+- Remove bundled S3 Offload while retaining ResourceSpace scheduled maintenance.
+
 [1.0.0]
 
 - Initial 1.0.0 Cloudron package release.

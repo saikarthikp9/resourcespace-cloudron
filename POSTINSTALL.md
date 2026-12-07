@@ -11,6 +11,8 @@ change its password in ResourceSpace, then remove the password file.
 ResourceSpace and Cloudron manage permissions separately. Review the
 ResourceSpace group assigned to each user before granting access to assets.
 
-The bundled S3 Offload plugin is optional. Activate it under Admin → System →
-Plugins and configure your own S3 bucket before use. Maintain independent
-backups of archived originals.
+To install a custom plugin, use Cloudron's File Manager to upload and extract
+its trusted release into `/app/data/plugins`. Check that the plugin folder
+contains a YAML file with the same name, restart the app, and activate it under
+Admin → System → Plugins. Follow the plugin's instructions for any separate
+dependencies. Built-in plugin names are reserved.
