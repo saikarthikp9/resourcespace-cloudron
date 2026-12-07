@@ -19,8 +19,16 @@ RUN mkdir -p /app/code /app/pkg && \
 RUN sed -i 's|^ErrorLog .*|ErrorLog /dev/stderr|' /etc/apache2/apache2.conf
 COPY cloudron-ldap.patch /app/pkg/cloudron-ldap.patch
 RUN cd /app/code && patch -p1 --batch --forward < /app/pkg/cloudron-ldap.patch
+# Built-in plugin PHP files resolve __DIR__ to /app/pkg/builtin-plugins.
+# Mirror root paths here so their relative includes still reach ResourceSpace.
 RUN mv /app/code/plugins /app/pkg/builtin-plugins && \
-    ln -s /run/resourcespace/plugins /app/code/plugins
+    ln -s /run/resourcespace/plugins /app/code/plugins && \
+    for entry in /app/code/* /app/code/.[!.]* /app/code/..?*; do \
+        [ -e "$entry" ] || [ -L "$entry" ] || continue; \
+        name=${entry##*/}; \
+        [ "$name" = plugins ] && continue; \
+        [ -e "/app/pkg/$name" ] || [ -L "/app/pkg/$name" ] || ln -s "$entry" "/app/pkg/$name"; \
+    done
 COPY apache.conf /etc/apache2/sites-enabled/resourcespace.conf
 COPY start.sh prepare-plugins.sh /app/pkg/
 COPY runtime-config.php verify-setup.php verify-empty-db.php enable-cloudron-ldap.php /app/pkg/

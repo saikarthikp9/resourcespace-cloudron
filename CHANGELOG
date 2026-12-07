@@ -1,5 +1,7 @@
 [Unreleased]
 
+- Fix relative paths used by built-in plugins in the custom-plugin layout.
+
 [2.0.0]
 
 - Rename the listing to ResourceSpace and add persistent custom-plugin support.
