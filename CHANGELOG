@@ -1,5 +1,7 @@
 [Unreleased]
 
+[2.0.1]
+
 - Fix relative paths used by built-in plugins in the custom-plugin layout.
 
 [2.0.0]
